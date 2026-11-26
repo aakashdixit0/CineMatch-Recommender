@@ -140,11 +140,28 @@ st.markdown("""
 # ---------------------------------------------------------
 # 2. Load Data (Cached for faster performance)
 # ---------------------------------------------------------
+# @st.cache_resource
+# def load_data():
+#     movies_df = pickle.load(open('movies.pkl', 'rb'))
+#     similarity_matrix = pickle.load(open('similarity.pkl', 'rb'))
+#     return movies_df, similarity_matrix
+
+
+
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+
 @st.cache_resource
 def load_data():
-    movies_df = pickle.load(open('movies.pkl', 'rb'))
-    similarity_matrix = pickle.load(open('similarity.pkl', 'rb'))
-    return movies_df, similarity_matrix
+  with open("movies.pkl", "rb") as f_movies:
+    movies_df = pickle.load(f_movies)
+
+  cv = CountVectorizer(max_features=5000, stop_words="english")
+  vectors = cv.fit_transform(movies_df["tags"]).toarray()
+  similarity_matrix = cosine_similarity(vectors).astype("float32")
+
+  return movies_df, similarity_matrix
 
 movies, similarity = load_data()
 
